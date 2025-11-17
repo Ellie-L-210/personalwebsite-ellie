@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Me - Ellie Liou</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Dancing+Script:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            min-height: 100vh;
+            background: #C8A2C8;
+            color: white;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        nav {
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 1.5rem;
+            background-color: #6B4C93;
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+        
+        nav a:hover {
+            background-color: #5A3D7A;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        nav a::first-letter {
+            font-size: 1.2em;
+        }
+        
+        .container {
+            text-align: center;
+            padding: 2rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            margin-bottom: 2rem;
+            animation: fadeIn 1s ease-in;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3),
+                         0 0 20px rgba(255, 255, 255, 0.1);
+        }
+        
+        .back-arrow {
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: #6B4C93;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform 0.2s ease, color 0.2s ease;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            width: 3rem;
+            height: 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            line-height: 1;
+        }
+        
+        .back-arrow:hover {
+            transform: scale(1.1);
+            color: #5A3D7A;
+            background: rgba(255, 255, 255, 0.95);
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 3rem;
+            }
+            
+            nav {
+                padding: 1.5rem 1rem;
+                gap: 2rem;
+            }
+            
+            nav a {
+                font-size: 1.2rem;
+                padding: 0.6rem 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-arrow" aria-label="Back to home page">←</a>
+    <nav>
+        <a href="aboutMe.html">About Me</a>
+        <a href="widget.html">Learning Widget</a>
+        <a href="pokemon.html">Pokemon</a>
+    </nav>
+    <div class="container">
+        <h1>About Me</h1>
+        <p style="font-size: 1.2rem; line-height: 1.8; max-width: 600px;">Welcome to my personal website! I am a current high school senior who's passionate about technology and language learning. Feel free to check out my learning widget on Hiragana and Katakana!</p>
+    </div>
+</body>
+</html>
+
+
+

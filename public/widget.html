@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning Widget - Ellie Liou</title>
+    <style>
+        body {
+            background: #C8A2C8;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            position: relative;
+        }
+        
+        .back-arrow {
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: #6B4C93;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform 0.2s ease, color 0.2s ease;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            width: 3rem;
+            height: 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            line-height: 1;
+        }
+        
+        .back-arrow:hover {
+            transform: scale(1.1);
+            color: #5A3D7A;
+            background: rgba(255, 255, 255, 0.95);
+        }
+        
+        .widget-box {
+            background: white;
+            border-radius: 20px;
+            width: 80%;
+            max-width: 900px;
+            height: 700px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: 3px solid #ccc;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .widget-box h1 {
+            text-align: center;
+            margin: 0;
+            padding-top: 0.5rem;
+            font-size: 2.5rem;
+        }
+        
+        .grey-box {
+            background: #e0e0e0;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            padding-top: 2rem;
+            padding-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .content-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            width: 100%;
+            min-height: 0;
+        }
+        
+        .hiragana-character {
+            font-size: 10rem;
+            font-weight: bold;
+            color: #333;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .hiragana-character.show {
+            opacity: 1;
+        }
+        
+        .hiragana-character.katakana-mode {
+            color: white;
+            -webkit-text-stroke: 2px black;
+        }
+        
+        .round-finished {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #333;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            margin-bottom: 1rem;
+        }
+        
+        .round-finished.show {
+            opacity: 1;
+        }
+        
+        .score-display {
+            font-size: 2rem;
+            color: #666;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .score-display.show {
+            opacity: 1;
+        }
+        
+        .correct-answer-display {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #4CAF50;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            position: absolute;
+            bottom: 10rem;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+        }
+        
+        .correct-answer-display.show {
+            opacity: 1;
+        }
+        
+        .continue-message {
+            font-size: 1.5rem;
+            color: #666;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            position: absolute;
+            bottom: 7.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+        }
+        
+        .continue-message.show {
+            opacity: 1;
+        }
+        
+        .input-field {
+            width: 80%;
+            max-width: 400px;
+            padding: 0.75rem 1rem;
+            font-size: 1.5rem;
+            border: 2px solid #999;
+            border-radius: 8px;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.3s ease;
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .input-field:focus {
+            border-color: #6B4C93;
+        }
+        
+        .checkmark {
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 8rem;
+            color: #4CAF50;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+            z-index: 10;
+        }
+        
+        .checkmark.show {
+            opacity: 1;
+            animation: fadeOut 1s ease forwards;
+        }
+        
+        .xmark {
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 8rem;
+            color: #f44336;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+            z-index: 10;
+        }
+        
+        .xmark.show {
+            opacity: 1;
+            animation: fadeOut 1s ease forwards;
+        }
+        
+        @keyframes fadeOut {
+            0% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+            }
+        }
+        
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: #f44336;
+            top: -10px;
+            z-index: 1000;
+            animation: confettiFall linear forwards;
+        }
+        
+        @keyframes confettiFall {
+            to {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+        
+        .start-button {
+            padding: 0.75rem 2rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            background-color: #6B4C93;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .start-button:hover {
+            background-color: #5A3D7A;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+        
+        .button-container {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+        
+        .reset-button {
+            padding: 0.75rem 2rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            background-color: #6B4C93;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .reset-button:hover {
+            background-color: #5A3D7A;
+        }
+        
+        .katakana-mode-button {
+            padding: 0.75rem 2rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            background-color: #6B4C93;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .katakana-mode-button:hover {
+            background-color: #5A3D7A;
+        }
+        
+        .katakana-mode-button.active {
+            background-color: #4A2D6A;
+        }
+        
+        .katakana-mode-button.active:hover {
+            background-color: #3A1D5A;
+        }
+        
+        @media (max-width: 600px) {
+            .widget-box {
+                width: 95%;
+                min-height: 600px;
+                padding: 1.5rem;
+            }
+            
+            .widget-box h1 {
+                font-size: 1.75rem;
+            }
+            
+            .hiragana-character {
+                font-size: 7rem;
+            }
+            
+            .input-field {
+                font-size: 1.2rem;
+                width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-arrow" aria-label="Back to home page">←</a>
+    <div class="widget-box">
+        <h1>Learn Hiragana and Katakana!</h1>
+        <div class="grey-box">
+            <div class="content-area">
+                <div class="hiragana-character" id="hiraganaDisplay"></div>
+                <div class="correct-answer-display" id="correctAnswerDisplay"></div>
+                <div class="continue-message" id="continueMessage">Press Enter to Continue</div>
+                <div class="round-finished" id="roundFinished">Round Finished!</div>
+                <div class="score-display" id="scoreDisplay"></div>
+            </div>
+            <div class="checkmark" id="checkmark">✓</div>
+            <div class="xmark" id="xmark">✗</div>
+            <input type="text" class="input-field" id="userInput" placeholder="Enter Romanji and Press Enter...">
+        </div>
+        <div class="button-container">
+            <button class="start-button">Start</button>
+            <button class="katakana-mode-button">Katakana Mode</button>
+            <button class="reset-button">Reset Round</button>
+        </div>
+    </div>
+    
+    <script>
+        // Create hiragana array with only basic hiragana characters
+        // Excluding: small variants, voiced variants, and semi-voiced variants
+        const hiragana = [];
+        
+        // Characters to exclude (small variants, voiced variants, semi-voiced variants)
+        const excludeCodes = new Set([
+            0x3041, 0x3043, 0x3045, 0x3047, 0x3049, // Small variants: ぁぃぅぇぉ
+            0x304C, 0x304E, 0x3050, 0x3052, 0x3054, // Voiced: がぎぐげご
+            0x3056, 0x3058, 0x305A, 0x305C, 0x305E, // Voiced: ざじずぜぞ
+            0x3060, 0x3062, 0x3065, 0x3067, 0x3069, // Voiced: だぢづでど
+            0x3063, // Small: っ
+            0x3070, 0x3073, 0x3076, 0x3079, 0x307C, // Voiced: ばびぶべぼ
+            0x3071, 0x3074, 0x3077, 0x307A, 0x307D, // Semi-voiced: ぱぴぷぺぽ
+            0x3083, 0x3085, 0x3087, 0x308E, // Small: ゃゅょゎ
+            0x3090, 0x3091, 0x3094, 0x3095, 0x3096 // Rare/archaic
+        ]);
+        
+        // Include only basic hiragana characters (U+3042 to U+3093)
+        for (let i = 0x3042; i <= 0x3093; i++) {
+            if (!excludeCodes.has(i)) {
+                hiragana.push(String.fromCharCode(i));
+            }
+        }
+        
+        // Create katakana array with only basic katakana characters
+        // Excluding: small variants, voiced variants, and semi-voiced variants
+        const katakana = [];
+        
+        // Characters to exclude (small variants, voiced variants, semi-voiced variants, punctuation)
+        const katakanaExcludeCodes = new Set([
+            0x30A0, // Ideographic space
+            0x30A1, 0x30A3, 0x30A5, 0x30A7, 0x30A9, // Small variants: ァィゥェォ
+            0x30AC, 0x30AE, 0x30B0, 0x30B2, 0x30B4, // Voiced: ガギグゲゴ
+            0x30B6, 0x30B8, 0x30BA, 0x30BC, 0x30BE, // Voiced: ザジズゼゾ
+            0x30C0, 0x30C2, 0x30C5, 0x30C7, 0x30C9, // Voiced: ダヂヅデド
+            0x30C3, // Small: ッ
+            0x30D0, 0x30D3, 0x30D6, 0x30D9, 0x30DC, // Voiced: バビブベボ
+            0x30D1, 0x30D4, 0x30D7, 0x30DA, 0x30DD, // Semi-voiced: パピプペポ
+            0x30E3, 0x30E5, 0x30E7, 0x30EE, // Small: ャュョヮ
+            0x30F0, 0x30F1, // Rare: ヰヱ
+            0x30F4, 0x30F5, 0x30F6, // Rare: ヵヶヷ
+            0x30F7, 0x30F8, 0x30F9, 0x30FA, // Voiced: ヷヸヹヺ
+            0x30FB, 0x30FC, 0x30FD, 0x30FE, 0x30FF // Punctuation/iteration marks: ・ーヽヾ
+        ]);
+        
+        // Include only basic katakana characters (U+30A2 to U+30F3)
+        for (let i = 0x30A2; i <= 0x30F3; i++) {
+            if (!katakanaExcludeCodes.has(i)) {
+                katakana.push(String.fromCharCode(i));
+            }
+        }
+        
+        // Romaji answers array matching the hiragana array order
+        const romanjiAnswers = [
+            'a', 'i', 'u', 'e', 'o',
+            'ka', 'ki', 'ku', 'ke', 'ko',
+            'sa', 'shi', 'su', 'se', 'so',
+            'ta', 'chi', 'tsu', 'te', 'to',
+            'na', 'ni', 'nu', 'ne', 'no',
+            'ha', 'hi', 'fu', 'he', 'ho',
+            'ma', 'mi', 'mu', 'me', 'mo',
+            'ya', 'yu', 'yo',
+            'ra', 'ri', 'ru', 're', 'ro',
+            'wa', 'wo', 'n'
+        ];
+        const startButton = document.querySelector('.start-button');
+        const resetButton = document.querySelector('.reset-button');
+        const katakanaModeButton = document.querySelector('.katakana-mode-button');
+        const hiraganaDisplay = document.getElementById('hiraganaDisplay');
+        const correctAnswerDisplay = document.getElementById('correctAnswerDisplay');
+        const continueMessage = document.getElementById('continueMessage');
+        const roundFinished = document.getElementById('roundFinished');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const userInput = document.getElementById('userInput');
+        const checkmark = document.getElementById('checkmark');
+        const xmark = document.getElementById('xmark');
+        let currentIndex = -1;
+        let displayedIndices = new Set();
+        let correctCount = 0;
+        let incorrectCount = 0;
+        let attemptsLeft = 3;
+        let showingCorrectAnswer = false;
+        let isKatakanaMode = false;
+        
+        // Function to get the current character array based on mode
+        // Returns katakana array when in katakana mode, hiragana array otherwise
+        function getCurrentCharacterArray() {
+            return isKatakanaMode ? katakana : hiragana;
+        }
+        
+        // Function to get a random unshown character from the current mode's array
+        // In katakana mode, only selects from katakana array
+        // In hiragana mode, only selects from hiragana array
+        function getRandomUnshownCharacter() {
+            const currentArray = getCurrentCharacterArray(); // Get the correct array based on mode
+            if (displayedIndices.size >= currentArray.length) {
+                // All characters have been shown
+                return null;
+            }
+            
+            let availableIndices = [];
+            for (let i = 0; i < currentArray.length; i++) {
+                if (!displayedIndices.has(i)) {
+                    availableIndices.push(i);
+                }
+            }
+            
+            const randomIndex = availableIndices[Math.floor(Math.random() * availableIndices.length)];
+            displayedIndices.add(randomIndex);
+            return randomIndex;
+        }
+        
+        // Function to display a new character from the current mode's array
+        // In katakana mode, displays only katakana characters
+        function displayNewCharacter() {
+            const newIndex = getRandomUnshownCharacter();
+            const currentArray = getCurrentCharacterArray(); // Ensures we use katakana array when in katakana mode
+            
+            if (newIndex === null) {
+                // All characters have been shown - show finished message and score
+                hiraganaDisplay.classList.remove('show');
+                correctAnswerDisplay.classList.remove('show');
+                continueMessage.classList.remove('show');
+                roundFinished.classList.add('show');
+                scoreDisplay.textContent = `You got ${correctCount} out of ${currentArray.length} correct!`;
+                scoreDisplay.classList.add('show');
+                userInput.value = '';
+                userInput.style.display = 'none'; // Hide input when round is finished
+                triggerConfetti();
+                return;
+            }
+            
+            currentIndex = newIndex;
+            attemptsLeft = 3; // Reset attempts for new character
+            showingCorrectAnswer = false;
+            const character = currentArray[currentIndex];
+            hiraganaDisplay.textContent = character;
+            hiraganaDisplay.classList.add('show');
+            correctAnswerDisplay.classList.remove('show');
+            continueMessage.classList.remove('show');
+            roundFinished.classList.remove('show');
+            scoreDisplay.classList.remove('show');
+            userInput.value = '';
+            userInput.placeholder = 'Enter Romanji and Press Enter...';
+            userInput.style.display = ''; // Show input when displaying character
+        }
+        
+        // Function to create confetti
+        function triggerConfetti() {
+            const colors = ['#f44336', '#4CAF50', '#2196F3', '#FF9800', '#9C27B0', '#00BCD4', '#FFEB3B'];
+            const confettiCount = 150;
+            
+            for (let i = 0; i < confettiCount; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                    confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => {
+                        confetti.remove();
+                    }, 5000);
+                }, i * 10);
+            }
+        }
+        
+        startButton.addEventListener('click', function() {
+            // Reset tracking when starting new session
+            displayedIndices.clear();
+            correctCount = 0;
+            incorrectCount = 0;
+            attemptsLeft = 3;
+            showingCorrectAnswer = false;
+            hiraganaDisplay.classList.remove('show');
+            correctAnswerDisplay.classList.remove('show');
+            continueMessage.classList.remove('show');
+            roundFinished.classList.remove('show');
+            scoreDisplay.classList.remove('show');
+            userInput.style.display = '';
+            displayNewCharacter();
+        });
+        
+        katakanaModeButton.addEventListener('click', function() {
+            // Toggle katakana mode
+            isKatakanaMode = !isKatakanaMode;
+            
+            // Update button appearance
+            if (isKatakanaMode) {
+                katakanaModeButton.classList.add('active');
+                hiraganaDisplay.classList.add('katakana-mode');
+            } else {
+                katakanaModeButton.classList.remove('active');
+                hiraganaDisplay.classList.remove('katakana-mode');
+            }
+            
+            // Reset tracking when switching modes
+            displayedIndices.clear();
+            correctCount = 0;
+            incorrectCount = 0;
+            attemptsLeft = 3;
+            showingCorrectAnswer = false;
+            currentIndex = -1;
+            hiraganaDisplay.classList.remove('show');
+            hiraganaDisplay.textContent = '';
+            correctAnswerDisplay.classList.remove('show');
+            continueMessage.classList.remove('show');
+            roundFinished.classList.remove('show');
+            scoreDisplay.classList.remove('show');
+            userInput.value = '';
+            userInput.style.display = '';
+        });
+        
+        resetButton.addEventListener('click', function() {
+            // Reset the tracking for a fresh round
+            displayedIndices.clear();
+            correctCount = 0;
+            incorrectCount = 0;
+            attemptsLeft = 3;
+            showingCorrectAnswer = false;
+            currentIndex = -1;
+            hiraganaDisplay.classList.remove('show');
+            hiraganaDisplay.textContent = '';
+            correctAnswerDisplay.classList.remove('show');
+            continueMessage.classList.remove('show');
+            roundFinished.classList.remove('show');
+            scoreDisplay.classList.remove('show');
+            userInput.value = '';
+            userInput.style.display = '';
+        });
+        
+        // Check answer only when user presses Enter
+        userInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                // If showing correct answer, continue to next character
+                if (showingCorrectAnswer) {
+                    displayNewCharacter();
+                    return;
+                }
+                
+                if (currentIndex === -1) return; // No character displayed yet
+                
+                const userAnswer = userInput.value.trim().toLowerCase();
+                const correctAnswer = romanjiAnswers[currentIndex].toLowerCase();
+                
+                if (userAnswer === correctAnswer) {
+                    // Increment correct count
+                    correctCount++;
+                    // Show green checkmark
+                    checkmark.classList.remove('show');
+                    xmark.classList.remove('show');
+                    void checkmark.offsetWidth;
+                    checkmark.classList.add('show');
+                    
+                    setTimeout(function() {
+                        userInput.value = '';
+                        // Display next character after showing checkmark
+                        displayNewCharacter();
+                    }, 500);
+                } else {
+                    // Decrement attempts left
+                    attemptsLeft--;
+                    
+                    // Show red X
+                    xmark.classList.remove('show');
+                    checkmark.classList.remove('show');
+                    void xmark.offsetWidth;
+                    xmark.classList.add('show');
+                    
+                    // If no attempts left, show correct answer
+                    if (attemptsLeft <= 0) {
+                        incorrectCount++;
+                        setTimeout(function() {
+                            // Hide hiragana character
+                            hiraganaDisplay.classList.remove('show');
+                            
+                            // Show correct answer
+                            correctAnswerDisplay.textContent = correctAnswer;
+                            correctAnswerDisplay.classList.add('show');
+                            continueMessage.classList.add('show');
+                            showingCorrectAnswer = true;
+                            userInput.value = '';
+                            userInput.placeholder = 'Press Enter to Continue';
+                        }, 500);
+                    } else {
+                        // Clear input for another attempt
+                        setTimeout(function() {
+                            userInput.value = '';
+                        }, 500);
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

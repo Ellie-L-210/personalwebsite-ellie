@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokemon Collection - Ellie Liou</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Dancing+Script:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getFirestore, collection, getDocs } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+        
+        // Your Firebase configuration - replace with your actual config
+        // You can find this in your Firebase Console > Project Settings > General > Your apps
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_AUTH_DOMAIN",
+            projectId: "personalwebsite-ellie",
+            storageBucket: "YOUR_STORAGE_BUCKET",
+            messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+        
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        
+        // Make db available globally
+        window.db = db;
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            min-height: 100vh;
+            background: #C8A2C8;
+            color: white;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        nav {
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 1.5rem;
+            background-color: #6B4C93;
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+        
+        nav a:hover {
+            background-color: #5A3D7A;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        nav a::first-letter {
+            font-size: 1.2em;
+        }
+        
+        .back-arrow {
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: #6B4C93;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform 0.2s ease, color 0.2s ease;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            width: 3rem;
+            height: 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            line-height: 1;
+        }
+        
+        .back-arrow:hover {
+            transform: scale(1.1);
+            color: #5A3D7A;
+            background: rgba(255, 255, 255, 0.95);
+        }
+        
+        .container {
+            text-align: center;
+            padding: 2rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            margin-bottom: 2rem;
+            animation: fadeIn 1s ease-in;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3),
+                         0 0 20px rgba(255, 255, 255, 0.1);
+        }
+        
+        .loading {
+            font-size: 1.5rem;
+            margin: 2rem 0;
+            opacity: 0.8;
+        }
+        
+        .error {
+            font-size: 1.2rem;
+            color: #ff6b6b;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            margin: 2rem 0;
+        }
+        
+        .pokemon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+            width: 100%;
+            margin-top: 2rem;
+        }
+        
+        .pokemon-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        .pokemon-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .pokemon-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .pokemon-field {
+            margin: 0.75rem 0;
+            text-align: left;
+        }
+        
+        .pokemon-field-label {
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.9);
+            margin-right: 0.5rem;
+        }
+        
+        .pokemon-field-value {
+            color: white;
+        }
+        
+        .empty-state {
+            font-size: 1.5rem;
+            margin: 3rem 0;
+            opacity: 0.8;
+        }
+        
+        .add-button-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 3rem;
+            margin-bottom: 2rem;
+            width: 100%;
+        }
+        
+        .add-button {
+            padding: 1rem 3rem;
+            font-size: 1.5rem;
+            font-weight: 600;
+            font-family: 'Playfair Display', serif;
+            background-color: #6B4C93;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            letter-spacing: 0.05em;
+        }
+        
+        .add-button:hover {
+            background-color: #5A3D7A;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .add-button:active {
+            transform: translateY(0);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Modal/Popup Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(4px);
+        }
+        
+        .modal-overlay.show {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            position: relative;
+            animation: modalFadeIn 0.3s ease;
+        }
+        
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #6B4C93;
+        }
+        
+        .modal-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: #6B4C93;
+            margin: 0;
+        }
+        
+        .close-button {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            color: #6B4C93;
+            cursor: pointer;
+            padding: 0;
+            width: 2rem;
+            height: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+        }
+        
+        .close-button:hover {
+            background: #f0f0f0;
+            transform: rotate(90deg);
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #6B4C93;
+        }
+        
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 2px solid #f0f0f0;
+        }
+        
+        .submit-button,
+        .cancel-button {
+            padding: 0.75rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .submit-button {
+            background-color: #6B4C93;
+            color: white;
+        }
+        
+        .submit-button:hover {
+            background-color: #5A3D7A;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .cancel-button {
+            background-color: #e0e0e0;
+            color: #333;
+        }
+        
+        .cancel-button:hover {
+            background-color: #d0d0d0;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 3rem;
+            }
+            
+            nav {
+                padding: 1.5rem 1rem;
+                gap: 2rem;
+            }
+            
+            nav a {
+                font-size: 1.2rem;
+                padding: 0.6rem 1.5rem;
+            }
+            
+            .pokemon-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-arrow" aria-label="Back to home page">←</a>
+    <div class="container">
+        <h1>Pokemon Collection</h1>
+        <div id="loading" class="loading">Loading pokemon data...</div>
+        <div id="error" class="error" style="display: none;"></div>
+        <div id="pokemonContainer" class="pokemon-grid"></div>
+        <div class="add-button-container">
+            <button class="add-button" id="addButton">Add</button>
+        </div>
+    </div>
+    
+    <!-- Modal/Popup for Adding Pokemon -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Pokemon</h2>
+                <button class="close-button" id="closeModal">&times;</button>
+            </div>
+            <form id="pokemonForm">
+                <div id="formFields"></div>
+                <div class="form-actions">
+                    <button type="button" class="cancel-button" id="cancelButton">Cancel</button>
+                    <button type="submit" class="submit-button">Add Pokemon</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script type="module">
+        import { collection, getDocs, addDoc, setDoc, doc } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+        
+        const loadingDiv = document.getElementById('loading');
+        const errorDiv = document.getElementById('error');
+        const pokemonContainer = document.getElementById('pokemonContainer');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const addButton = document.getElementById('addButton');
+        const closeModal = document.getElementById('closeModal');
+        const cancelButton = document.getElementById('cancelButton');
+        const pokemonForm = document.getElementById('pokemonForm');
+        const formFields = document.getElementById('formFields');
+        
+        // Store field structure from existing Pokemon
+        let fieldStructure = {};
+        
+        // Define the standard field order
+        const fieldOrder = ['type', 'generation', 'heightinfeet', 'weightinpounds'];
+        
+        // Helper function to sort fields according to standard order
+        function sortFields(fields) {
+            return fields.sort((a, b) => {
+                const indexA = fieldOrder.indexOf(a.toLowerCase());
+                const indexB = fieldOrder.indexOf(b.toLowerCase());
+                
+                // If both are in the order list, sort by their position
+                if (indexA !== -1 && indexB !== -1) {
+                    return indexA - indexB;
+                }
+                // If only A is in the order list, it comes first
+                if (indexA !== -1) return -1;
+                // If only B is in the order list, it comes first
+                if (indexB !== -1) return 1;
+                // If neither is in the order list, maintain alphabetical order
+                return a.localeCompare(b);
+            });
+        }
+        
+        // Helper function to capitalize first letter of each word
+        function capitalizeString(str) {
+            if (typeof str !== 'string') return str;
+            if (str.length === 0) return str;
+            
+            // Split by spaces and capitalize first letter of each word
+            return str.split(' ').map(word => {
+                if (word.length === 0) return word;
+                return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+            }).join(' ');
+        }
+        
+        // Helper function to capitalize object keys recursively
+        function capitalizeObject(obj) {
+            if (typeof obj !== 'object' || obj === null) {
+                return capitalizeString(String(obj));
+            }
+            
+            if (Array.isArray(obj)) {
+                return obj.map(item => capitalizeObject(item));
+            }
+            
+            const capitalized = {};
+            Object.keys(obj).forEach(key => {
+                const capitalizedKey = capitalizeString(key);
+                capitalized[capitalizedKey] = capitalizeObject(obj[key]);
+            });
+            return capitalized;
+        }
+        
+        // Helper function to capitalize JSON string values
+        function capitalizeJSONString(jsonString) {
+            try {
+                const obj = JSON.parse(jsonString);
+                const capitalized = capitalizeObject(obj);
+                return JSON.stringify(capitalized, null, 2);
+            } catch (e) {
+                return capitalizeString(jsonString);
+            }
+        }
+        
+        async function loadPokemon() {
+            try {
+                // Wait for db to be available
+                while (!window.db) {
+                    await new Promise(resolve => setTimeout(resolve, 100));
+                }
+                
+                const pokemonCollection = collection(window.db, 'pokemon');
+                const pokemonSnapshot = await getDocs(pokemonCollection);
+                
+                loadingDiv.style.display = 'none';
+                
+                if (pokemonSnapshot.empty) {
+                    pokemonContainer.innerHTML = '<div class="empty-state">No pokemon found in the collection.</div>';
+                    // If no Pokemon exist, use default fields
+                    if (Object.keys(fieldStructure).length === 0) {
+                        fieldStructure = {
+                            name: 'string',
+                            type: 'string',
+                            level: 'number'
+                        };
+                    }
+                    return;
+                }
+                
+                // Build field structure from all documents to ensure we capture all fields
+                if (Object.keys(fieldStructure).length === 0 && !pokemonSnapshot.empty) {
+                    // Check all documents to get all possible fields
+                    pokemonSnapshot.forEach(docSnapshot => {
+                        const data = docSnapshot.data();
+                        Object.keys(data).forEach(key => {
+                            // Only set field type if not already set, or if we need to update it
+                            if (!fieldStructure.hasOwnProperty(key)) {
+                                const value = data[key];
+                                if (typeof value === 'number') {
+                                    fieldStructure[key] = 'number';
+                                } else if (typeof value === 'boolean') {
+                                    fieldStructure[key] = 'boolean';
+                                } else if (Array.isArray(value)) {
+                                    fieldStructure[key] = 'array';
+                                } else if (typeof value === 'object' && value !== null) {
+                                    fieldStructure[key] = 'object';
+                                } else {
+                                    fieldStructure[key] = 'string';
+                                }
+                            }
+                        });
+                    });
+                }
+                
+                pokemonSnapshot.forEach((doc) => {
+                    const data = doc.data();
+                    const pokemonCard = document.createElement('div');
+                    pokemonCard.className = 'pokemon-card';
+                    
+                    // Create card content
+                    let cardHTML = '';
+                    
+                    // Add document ID as a field (capitalized)
+                    cardHTML += `<h3>${capitalizeString(doc.id)}</h3>`;
+                    
+                    // Get all field keys and sort them according to standard order
+                    const sortedKeys = sortFields(Object.keys(data));
+                    
+                    // Add all fields from the document in sorted order
+                    sortedKeys.forEach(key => {
+                        const value = data[key];
+                        let displayValue = value;
+                        
+                        // Handle different data types and capitalize
+                        if (value === null || value === undefined) {
+                            displayValue = 'N/A';
+                        } else if (typeof value === 'object') {
+                            // Capitalize all values in the object
+                            const capitalizedObj = capitalizeObject(value);
+                            displayValue = JSON.stringify(capitalizedObj, null, 2);
+                        } else if (typeof value === 'boolean') {
+                            displayValue = value ? 'Yes' : 'No';
+                        } else if (typeof value === 'string') {
+                            displayValue = capitalizeString(value);
+                        } else if (typeof value === 'number') {
+                            // Keep numbers as-is but convert to string for display
+                            displayValue = String(value);
+                        } else {
+                            displayValue = capitalizeString(String(value));
+                        }
+                        
+                        // Capitalize the field name (key) as well
+                        const capitalizedKey = capitalizeString(key);
+                        
+                        cardHTML += `
+                            <div class="pokemon-field">
+                                <span class="pokemon-field-label">${capitalizedKey}:</span>
+                                <span class="pokemon-field-value">${displayValue}</span>
+                            </div>
+                        `;
+                    });
+                    
+                    pokemonCard.innerHTML = cardHTML;
+                    pokemonContainer.appendChild(pokemonCard);
+                });
+                
+            } catch (error) {
+                console.error('Error loading pokemon:', error);
+                loadingDiv.style.display = 'none';
+                errorDiv.style.display = 'block';
+                errorDiv.textContent = `Error loading pokemon: ${error.message}. Please check your Firebase configuration.`;
+            }
+        }
+        
+        // Function to generate form fields based on field structure
+        function generateFormFields() {
+            formFields.innerHTML = '';
+            
+            // Add document ID/name field at the top
+            const docIdGroup = document.createElement('div');
+            docIdGroup.className = 'form-group';
+            
+            const docIdLabel = document.createElement('label');
+            docIdLabel.textContent = 'Name';
+            docIdLabel.setAttribute('for', 'documentId');
+            
+            const docIdInput = document.createElement('input');
+            docIdInput.type = 'text';
+            docIdInput.id = 'documentId';
+            docIdInput.name = 'documentId';
+            docIdInput.required = true;
+            
+            docIdGroup.appendChild(docIdLabel);
+            docIdGroup.appendChild(docIdInput);
+            formFields.appendChild(docIdGroup);
+            
+            // Get all field keys and sort them according to standard order
+            const sortedFieldKeys = sortFields(Object.keys(fieldStructure));
+            
+            sortedFieldKeys.forEach(fieldName => {
+                const fieldType = fieldStructure[fieldName];
+                const formGroup = document.createElement('div');
+                formGroup.className = 'form-group';
+                
+                const label = document.createElement('label');
+                label.textContent = capitalizeString(fieldName);
+                label.setAttribute('for', fieldName);
+                
+                let input;
+                
+                if (fieldType === 'boolean') {
+                    input = document.createElement('select');
+                    input.id = fieldName;
+                    input.name = fieldName;
+                    input.innerHTML = '<option value="true">Yes</option><option value="false">No</option>';
+                } else if (fieldType === 'number') {
+                    input = document.createElement('input');
+                    input.type = 'number';
+                    input.id = fieldName;
+                    input.name = fieldName;
+                    // Allow decimals for height and weight fields
+                    if (fieldName.toLowerCase().includes('height') || 
+                        fieldName.toLowerCase().includes('weight') ||
+                        fieldName.toLowerCase() === 'heightinfeet' ||
+                        fieldName.toLowerCase() === 'weightinpounds') {
+                        input.step = 'any';
+                    }
+                } else if (fieldType === 'array' || fieldType === 'object') {
+                    input = document.createElement('textarea');
+                    input.id = fieldName;
+                    input.name = fieldName;
+                    input.placeholder = `Enter ${fieldType === 'array' ? 'array' : 'object'} as JSON (e.g., ["item1", "item2"] or {"key": "value"})`;
+                } else {
+                    input = document.createElement('input');
+                    input.type = 'text';
+                    input.id = fieldName;
+                    input.name = fieldName;
+                }
+                
+                formGroup.appendChild(label);
+                formGroup.appendChild(input);
+                formFields.appendChild(formGroup);
+            });
+        }
+        
+        // Function to open modal
+        function openModal() {
+            generateFormFields();
+            modalOverlay.classList.add('show');
+        }
+        
+        // Function to close modal
+        function closeModalFunc() {
+            modalOverlay.classList.remove('show');
+            pokemonForm.reset();
+        }
+        
+        // Event listeners for modal
+        addButton.addEventListener('click', openModal);
+        closeModal.addEventListener('click', closeModalFunc);
+        cancelButton.addEventListener('click', closeModalFunc);
+        
+        // Close modal when clicking outside
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) {
+                closeModalFunc();
+            }
+        });
+        
+        // Handle form submission
+        pokemonForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            try {
+                // Wait for db to be available
+                while (!window.db) {
+                    await new Promise(resolve => setTimeout(resolve, 100));
+                }
+                
+                const formData = new FormData(pokemonForm);
+                const documentId = formData.get('documentId');
+                
+                if (!documentId || documentId.trim() === '') {
+                    alert('Please enter a document name/ID');
+                    return;
+                }
+                
+                const pokemonData = {};
+                
+                // Process form data based on field types
+                Object.keys(fieldStructure).forEach(fieldName => {
+                    const fieldType = fieldStructure[fieldName];
+                    const value = formData.get(fieldName);
+                    
+                    if (value === null || value === '') {
+                        // Skip empty fields
+                        return;
+                    }
+                    
+                    if (fieldType === 'number') {
+                        pokemonData[fieldName] = parseFloat(value);
+                    } else if (fieldType === 'boolean') {
+                        pokemonData[fieldName] = value === 'true';
+                    } else if (fieldType === 'array' || fieldType === 'object') {
+                        try {
+                            pokemonData[fieldName] = JSON.parse(value);
+                        } catch (parseError) {
+                            console.error(`Error parsing JSON for ${fieldName}:`, parseError);
+                            // Store as string if JSON parsing fails
+                            pokemonData[fieldName] = value;
+                        }
+                    } else {
+                        pokemonData[fieldName] = value;
+                    }
+                });
+                
+                // Add to Firestore with custom document ID
+                const pokemonCollection = collection(window.db, 'pokemon');
+                const docRef = doc(pokemonCollection, documentId.trim());
+                await setDoc(docRef, pokemonData);
+                
+                // Close modal and reload Pokemon list
+                closeModalFunc();
+                
+                // Clear and reload Pokemon
+                pokemonContainer.innerHTML = '';
+                await loadPokemon();
+                
+            } catch (error) {
+                console.error('Error adding pokemon:', error);
+                alert(`Error adding pokemon: ${error.message}. Please check your Firebase configuration and try again.`);
+            }
+        });
+        
+        // Start loading when page is ready
+        loadPokemon();
+    </script>
+</body>
+</html>
+
+
